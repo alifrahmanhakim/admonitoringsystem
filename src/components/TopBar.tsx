@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, GitBranch, ListFilter, Plane, Plus } from "lucide-react";
+import { FileText, GitBranch, ListFilter, Moon, Plane, Plus, Sun } from "lucide-react";
 import type { ActorRole } from "@/lib/sop-types";
 import { SearchableSelect } from "./SearchableSelect";
 
@@ -14,6 +14,8 @@ interface TopBarProps {
   onOpenNewAd: () => void;
   totalActiveCount: number;
   publishedCount: number;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
 }
 
 const SELECTABLE_ROLES: ActorRole[] = [
@@ -31,6 +33,8 @@ export function TopBar({
   onOpenNewAd,
   totalActiveCount,
   publishedCount,
+  theme,
+  onToggleTheme,
 }: TopBarProps) {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[var(--rule-hairline)] bg-[var(--paper-sheet)]">
@@ -95,6 +99,26 @@ export function TopBar({
               menuWidthClass="min-w-[200px]"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="inline-flex items-center gap-1.5 border border-[var(--rule-strong)] bg-[var(--paper-canvas)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--ink-primary)] hover:bg-[var(--paper-hover)] cursor-pointer"
+          >
+            {theme === "dark" ? (
+              <>
+                <Sun className="h-3.5 w-3.5 text-[var(--ochre-700)]" />
+                <span className="hidden sm:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 text-[var(--cobalt-700)]" />
+                <span className="hidden sm:inline">Dark</span>
+              </>
+            )}
+          </button>
 
           <button
             type="button"

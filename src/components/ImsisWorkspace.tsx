@@ -33,6 +33,15 @@ export function ImsisWorkspace() {
     undefined
   );
   const [newAdOpen, setNewAdOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  function handleToggleTheme() {
+    setTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      return next;
+    });
+  }
 
   const publishedCount = records.filter((r) => r.status === "Published").length;
   const totalActiveCount = records.filter(
@@ -464,6 +473,8 @@ export function ImsisWorkspace() {
         onOpenNewAd={() => setNewAdOpen(true)}
         totalActiveCount={totalActiveCount}
         publishedCount={publishedCount}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6">
