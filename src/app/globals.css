@@ -144,6 +144,86 @@
   background-color: #1e3350 !important;
 }
 
+/* Dark mode surface overrides for utility classes */
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .bg-white\/85,
+:root[data-theme="dark"] .bg-white\/75 {
+  background-color: var(--paper-sheet) !important;
+}
+
+:root[data-theme="dark"] .layer-card-done {
+  background-color: #15241e !important;
+  border-color: #29493b !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#F4F8FC\],
+:root[data-theme="dark"] .bg-\[\#EAF2FA\] {
+  background-color: #162336 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#F2FAF6\],
+:root[data-theme="dark"] .bg-\[\#EAF4EF\],
+:root[data-theme="dark"] .bg-\[\#F5FBF8\],
+:root[data-theme="dark"] .bg-\[\#E7F5EE\] {
+  background-color: #152821 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#FBF3E6\] {
+  background-color: #292014 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#ECEEF1\],
+:root[data-theme="dark"] .bg-\[\#F7F8FA\],
+:root[data-theme="dark"] .bg-\[\#F5F4F0\],
+:root[data-theme="dark"] .bg-\[\#F3F2EE\],
+:root[data-theme="dark"] .bg-\[\#F3F2ED\] {
+  background-color: var(--paper-subtle) !important;
+}
+
+:root[data-theme="dark"] .border-\[\#B9CCE3\],
+:root[data-theme="dark"] .border-\[\#C9DAEE\],
+:root[data-theme="dark"] .border-\[\#D3E1F1\] {
+  border-color: #2b4568 !important;
+}
+
+:root[data-theme="dark"] .border-\[\#B6D9C7\],
+:root[data-theme="dark"] .border-\[\#9FC9B3\],
+:root[data-theme="dark"] .border-\[\#D6E8DD\] {
+  border-color: #29493b !important;
+}
+
+:root[data-theme="dark"] .text-\[\#1A5C41\] {
+  color: #5cd09b !important;
+}
+
+:root[data-theme="dark"] img[src="/airtrack-logo.png"] {
+  filter: invert(1) brightness(1.1);
+}
+
+/* Dark mode hover state overrides */
+:root[data-theme="dark"] .hover\:bg-\[\#EAF2FA\]:hover {
+  background-color: #1e2f47 !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[\#F1F8F4\]:hover,
+:root[data-theme="dark"] .hover\:bg-\[\#E7F5EE\]:hover {
+  background-color: #1b342b !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[\#EAECEF\]:hover,
+:root[data-theme="dark"] .hover\:bg-\[\#ECEEF1\]:hover {
+  background-color: var(--paper-hover) !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[var\(--paper-hover\)\]:hover {
+  background-color: var(--paper-hover) !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[var\(--cobalt-100\)\]\/60:hover,
+:root[data-theme="dark"] .hover\:bg-\[var\(--cobalt-100\)\]:hover {
+  background-color: #1e3350 !important;
+}
+
 @theme inline {
   --color-background: var(--paper-canvas);
   --color-foreground: var(--ink-primary);
