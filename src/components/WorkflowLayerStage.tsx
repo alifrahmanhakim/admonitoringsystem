@@ -121,11 +121,11 @@ export function WorkflowLayerStage({
   // Determine which active infographic layer to spotlight
   const isSignedWaitingPublish =
     record.currentStep === 8 &&
-    record.status === "Ditandatangani" &&
+    record.status === "Signed" &&
     Boolean(record.form3902?.signedAt);
 
-  // LAYER 1: Pengumpulan AD Asing
-  if (record.currentStep === 1 && record.status === "Pengumpulan") {
+  // LAYER 1: Foreign AD Collection
+  if (record.currentStep === 1 && record.status === "Collected") {
     return (
       <div
         key={`${record.id}-layer-1`}
@@ -245,7 +245,7 @@ export function WorkflowLayerStage({
   }
 
   // LAYER 2: Input ke IMSIS
-  if (record.currentStep === 2 && record.status === "Diterima") {
+  if (record.currentStep === 2 && record.status === "Received") {
     return (
       <div
         key={`${record.id}-layer-2`}
@@ -328,7 +328,7 @@ export function WorkflowLayerStage({
   }
 
   // LAYER 3: Disposisi Berjenjang
-  if (record.currentStep === 3 && record.status === "Didisposisi") {
+  if (record.currentStep === 3 && record.status === "Dispatched") {
     const completedHops = record.dispositionChain.filter((h) => h.completed).length;
     const nextHop = record.dispositionChain.find((h) => !h.completed);
 
@@ -450,7 +450,7 @@ export function WorkflowLayerStage({
   }
 
   // LAYER 4: Evaluasi Teknis (Form 39-01)
-  if (record.currentStep === 4 && record.status === "Dalam evaluasi") {
+  if (record.currentStep === 4 && record.status === "In Evaluation") {
     return (
       <div
         key={`${record.id}-layer-4`}
@@ -596,7 +596,7 @@ export function WorkflowLayerStage({
   }
 
   // LAYER 5: Pemeriksaan Hasil Evaluasi + Decision Fork "Diadopsi?"
-  if (record.currentStep === 5 && record.status === "Diverifikasi") {
+  if (record.currentStep === 5 && record.status === "Verified") {
     return (
       <div
         key={`${record.id}-layer-5`}
@@ -777,7 +777,7 @@ export function WorkflowLayerStage({
   }
 
   // TERMINAL BRANCH: Tidak Diadopsi (Status IMSIS: Ditutup)
-  if (record.status === "Ditutup") {
+  if (record.status === "Closed") {
     return (
       <div
         key={`${record.id}-closed`}
@@ -842,7 +842,7 @@ export function WorkflowLayerStage({
   }
 
   // LAYER 6: Penetapan Adopsi
-  if (record.currentStep === 6 && record.status === "Diadopsi") {
+  if (record.currentStep === 6 && record.status === "Adopted") {
     return (
       <div
         key={`${record.id}-layer-6`}
@@ -916,7 +916,7 @@ export function WorkflowLayerStage({
   }
 
   // LAYER 7: Penyusunan DGCA AD (Form 39-02 with live mini preview!)
-  if (record.currentStep === 7 && record.status === "Konsep AD") {
+  if (record.currentStep === 7 && record.status === "Draft AD") {
     return (
       <div
         key={`${record.id}-layer-7`}

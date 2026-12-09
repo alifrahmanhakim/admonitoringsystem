@@ -5,6 +5,7 @@ import { Printer } from "lucide-react";
 import { REGULATORY_META } from "@/lib/sop-data";
 import { getStatusToken } from "@/lib/status-styles";
 import type { AdRecord } from "@/lib/sop-types";
+import { AiRecommendationDeck } from "./AiRecommendationDeck";
 
 interface LivingFileViewProps {
   records: AdRecord[];
@@ -15,7 +16,7 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
   const recordsWithForms = records.filter((r) => r.form3901 || r.form3902);
   const [selectedId, setSelectedId] = useState<string>(
     initialRecordId ??
-      records.find((r) => r.status === "Diterbitkan")?.id ??
+      records.find((r) => r.status === "Published")?.id ??
       recordsWithForms[0]?.id ??
       records[0]?.id
   );
@@ -24,12 +25,12 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
   const activeRecord =
     records.find((r) => r.id === selectedId) ?? recordsWithForms[0] ?? records[0];
 
-  const publishedList = records.filter((r) => r.status === "Diterbitkan");
-  const closedList = records.filter((r) => r.status === "Ditutup");
+  const publishedList = records.filter((r) => r.status === "Published");
+  const closedList = records.filter((r) => r.status === "Closed");
   const inProgressWithForm = records.filter(
     (r) =>
-      r.status !== "Diterbitkan" &&
-      r.status !== "Ditutup" &&
+      r.status !== "Published" &&
+      r.status !== "Closed" &&
       (r.form3901 || r.form3902)
   );
 
@@ -39,16 +40,16 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
       <aside className="no-print hairline-card lg:col-span-4">
         <div className="border-b border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-4 py-3.5">
           <h2 className="text-[14px] font-semibold text-[var(--ink-primary)]">
-            Living File DGCA AD &amp; Arsip Formulir
+            DGCA AD Living File &amp; Form Archives
           </h2>
           <p className="mt-0.5 text-[11.5px] text-[var(--ink-secondary)]">
-            Pilih berkas untuk meninjau dokumen Form 39-01 atau Form 39-02
+            Select a dossier to inspect Form 39-01 or Form 39-02 documents
           </p>
         </div>
 
         <div className="divide-y divide-[var(--rule-hairline)]">
           <FileGroup
-            title={`AD Terbit di Living File (${publishedList.length})`}
+            title={`Published ADs in Living File (${publishedList.length})`}
             records={publishedList}
             selectedId={activeRecord?.id}
             onSelect={(id) => {
@@ -57,7 +58,7 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
             }}
           />
           <FileGroup
-            title={`Dalam Proses Evaluasi / Konsep (${inProgressWithForm.length})`}
+            title={`In Evaluation / Drafting (${inProgressWithForm.length})`}
             records={inProgressWithForm}
             selectedId={activeRecord?.id}
             onSelect={(id) => {
@@ -67,7 +68,7 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
             }}
           />
           <FileGroup
-            title={`Tidak Diadopsi · Ditutup (${closedList.length})`}
+            title={`Not Adopted · Closed (${closedList.length})`}
             records={closedList}
             selectedId={activeRecord?.id}
             onSelect={(id) => {
@@ -79,7 +80,15 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
       </aside>
 
       {/* Right Official Document Preview Sheet (8 cols) */}
-      <section className="lg:col-span-8">
+      <section className="space-y-3 lg:col-span-8">
+        {activeRecord && (
+          <AiRecommendationDeck
+            record={activeRecord}
+            context="living-file"
+            compact
+          />
+        )}
+
         {/* Toolbar */}
         <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 border border-[var(--rule-hairline)] bg-[var(--paper-sheet)] px-4 py-2.5">
           <div className="flex items-center gap-1.5">
@@ -103,7 +112,7 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
                   : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
               }`}
             >
-              Form 39-01 · Evaluasi Teknis
+              Form 39-01 · Technical Evaluation
             </button>
           </div>
 
@@ -113,7 +122,7 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
             className="inline-flex items-center gap-1.5 border border-[var(--rule-strong)] bg-white px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:bg-[var(--paper-hover)] cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" />
-            <span>Cetak / Simpan PDF</span>
+            <span>Print / Save PDF</span>
           </button>
         </div>
 
@@ -125,18 +134,18 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
-                    Republik Indonesia · Kementerian Perhubungan
+                    Republic of Indonesia · Ministry of Transportation
                   </p>
                   <h3 className="mt-0.5 text-[15px] font-bold uppercase tracking-tight text-[var(--ink-primary)]">
                     {REGULATORY_META.directorate}
                   </h3>
                   <p className="mt-0.5 font-mono-code text-[11px] text-[var(--ink-muted)]">
-                    Dasar Hukum: {REGULATORY_META.legalBasis}
+                    Legal Basis: {REGULATORY_META.legalBasis}
                   </p>
                 </div>
                 <div className="border border-[var(--ink-primary)] px-3 py-1.5 text-right font-mono-code">
                   <div className="text-[10px] uppercase text-[var(--ink-muted)]">
-                    Formulir Standar
+                    Standard Form
                   </div>
                   <div className="text-[13px] font-bold text-[var(--ink-primary)]">
                     DGCA FORM {docType}
@@ -398,7 +407,7 @@ function FileGroup({
       </div>
       {records.length === 0 ? (
         <p className="px-4 py-3 text-[12px] text-[var(--ink-muted)]">
-          Belum ada dokumen.
+          No documents yet.
         </p>
       ) : (
         <ul className="divide-y divide-[var(--rule-hairline)]">

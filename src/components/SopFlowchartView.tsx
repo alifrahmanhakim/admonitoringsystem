@@ -7,7 +7,9 @@ import {
   ChevronRight,
   Layers,
   LayoutList,
+  Plane,
   Plus,
+  Radar,
   RotateCcw,
 } from "lucide-react";
 import { PM_STATUS_SEQUENCE, REGULATORY_META, SOP_STEPS } from "@/lib/sop-data";
@@ -21,6 +23,8 @@ import type {
   SopStepNumber,
 } from "@/lib/sop-types";
 import { WorkflowLayerStage } from "./WorkflowLayerStage";
+import { AiRecommendationDeck } from "./AiRecommendationDeck";
+import { SearchableSelect } from "./SearchableSelect";
 
 interface SopFlowchartViewProps {
   records: AdRecord[];
@@ -46,21 +50,21 @@ interface SopFlowchartViewProps {
 }
 
 const SHORT_LAYER_LABELS: Record<SopStepNumber, string> = {
-  1: "Kumpul AD",
-  2: "Input IMSIS",
-  3: "Disposisi",
+  1: "Collect AD",
+  2: "IMSIS Input",
+  3: "Disposition",
   4: "Form 39-01",
-  5: "Diadopsi?",
-  6: "Penetapan",
+  5: "Adopt?",
+  6: "Determine",
   7: "Form 39-02",
-  8: "TTD Dir.",
-  9: "Publikasi",
+  8: "Sign AD",
+  9: "Publish",
 };
 
 function getEffectiveActiveLayer(record: AdRecord): SopStepNumber {
   if (
     record.currentStep === 8 &&
-    record.status === "Ditandatangani" &&
+    record.status === "Signed" &&
     record.form3902?.signedAt
   ) {
     return 9;
@@ -105,7 +109,7 @@ export function SopFlowchartView({
       9: [],
     };
     for (const r of records) {
-      if (r.status === "Ditutup") continue;
+      if (r.status === "Closed") continue;
       map[r.currentStep].push(r);
     }
     return map;
@@ -114,8 +118,8 @@ export function SopFlowchartView({
   if (!activeRecord) return null;
 
   const effectiveStep = getEffectiveActiveLayer(activeRecord);
-  const isClosed = activeRecord.status === "Ditutup";
-  const isPublished = activeRecord.status === "Diterbitkan";
+  const isClosed = activeRecord.status === "Closed";
+  const isPublished = activeRecord.status === "Published";
   const statusToken = getStatusToken(activeRecord.status);
 
   const completedSteps = SOP_STEPS.filter((s) => {
@@ -143,28 +147,32 @@ export function SopFlowchartView({
   return (
     <div className="space-y-4">
       {/* Top Friendly Control Strip + 9-Layer Journey Rail */}
-      <section className="hairline-card overflow-hidden">
+      <section className="hairline-card">
         <div className="flex flex-col gap-3 border-b border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
             <label className="text-[11.5px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
-              Berkas Aktif
+              Active Dossier
             </label>
-            <select
+            <SearchableSelect
               value={activeRecord.id}
-              onChange={(e) => {
-                onSelectId(e.target.value);
+              onChange={(val) => {
+                onSelectId(val);
                 setExpandedDoneStep(null);
                 setToastMessage(null);
               }}
-              aria-label="Pilih berkas AD aktif"
-              className="border border-[var(--rule-strong)] bg-white px-2.5 py-1.5 font-mono-code text-[12.5px] font-semibold text-[var(--ink-primary)] outline-none focus:border-[var(--cobalt-700)] cursor-pointer"
-            >
-              {records.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.foreignAdNumber} · {r.aircraftOrProduct} [{r.status}]
-                </option>
-              ))}
-            </select>
+              options={records.map((r) => ({
+                value: r.id,
+                label: `${r.foreignAdNumber} · ${r.aircraftOrProduct}`,
+                sublabel: `${r.imsisTicket} · Discipline: ${r.discipline}`,
+                badge: r.status,
+                keywords: `${r.authority} ${r.subject} ${r.form3902?.dgcaAdNumber ?? ""}`,
+              }))}
+              searchPlaceholder="Search AD number, aircraft, status, or discipline..."
+              ariaLabel="Select active AD dossier"
+              className="w-full sm:w-[390px]"
+              menuWidthClass="min-w-[390px]"
+              monoTrigger
+            />
             <span
               className={`border px-2 py-0.5 text-[11px] font-semibold ${statusToken.bg} ${statusToken.text} ${statusToken.border}`}
             >
@@ -185,7 +193,7 @@ export function SopFlowchartView({
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
-                <span>Layer per Flow</span>
+                <span>Layer by Flow</span>
               </button>
               <button
                 type="button"
@@ -197,7 +205,7 @@ export function SopFlowchartView({
                 }`}
               >
                 <LayoutList className="h-3.5 w-3.5" />
-                <span>Ringkasan 9 Layer</span>
+                <span>9-Layer Overview</span>
               </button>
             </div>
 
@@ -207,13 +215,13 @@ export function SopFlowchartView({
                 onClick={() => {
                   onResetDemoRecord(activeRecord.id);
                   triggerNotify(
-                    `Simulasi ${activeRecord.foreignAdNumber} dimulai ulang dari Layer 1`
+                    `Simulation for ${activeRecord.foreignAdNumber} restarted from Layer 1`
                   );
                 }}
                 className="inline-flex items-center gap-1.5 border border-[var(--rule-strong)] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Ulangi</span>
+                <span>Restart</span>
               </button>
             )}
 
@@ -223,7 +231,7 @@ export function SopFlowchartView({
               className="inline-flex items-center gap-1.5 bg-[var(--cobalt-700)] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[var(--cobalt-800)] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Mulai AD Baru</span>
+              <span>Start New AD</span>
             </button>
           </div>
         </div>
@@ -333,7 +341,7 @@ export function SopFlowchartView({
               Program Manager
             </div>
             <p className="text-[11px] text-[var(--ink-secondary)]">
-              Memantau status IMSIS real time
+              Monitors IMSIS status in real time
             </p>
           </div>
 
@@ -341,7 +349,7 @@ export function SopFlowchartView({
             <ol className="relative space-y-1.5">
               {PM_STATUS_SEQUENCE.map((st, idx) => {
                 const stepNum = (idx + 2) as SopStepNumber;
-                const isFinal = st === "Diterbitkan";
+                const isFinal = st === "Published";
                 const isDone = isPublished
                   ? !isFinal
                   : isClosed
@@ -387,17 +395,24 @@ export function SopFlowchartView({
 
               {isClosed && (
                 <li className="mt-2 flex items-center justify-between rounded-full border-2 border-[#4C5562] bg-[#4C5562] px-3 py-1.5 text-[11.5px] font-semibold text-white">
-                  <span>Ditutup (Tidak diadopsi)</span>
+                  <span>Closed (Not Adopted)</span>
                   <span className="font-mono-code text-[9.5px]">FINAL</span>
                 </li>
               )}
             </ol>
 
-            <div className="mt-4 border-t border-[var(--rule-hairline)] pt-3 text-[11px] text-[var(--ink-muted)] space-y-1">
-              <div className="font-mono-code text-[var(--ink-primary)] font-medium">
-                {activeRecord.foreignAdNumber}
+            <div className="mt-4 border-t border-[var(--rule-hairline)] pt-3 text-[11px] text-[var(--ink-muted)] space-y-1.5">
+              <div className="flex items-center gap-1.5 font-mono-code text-[var(--ink-primary)] font-semibold">
+                <Plane className="h-3.5 w-3.5 text-[var(--cobalt-700)]" />
+                <span>{activeRecord.foreignAdNumber}</span>
               </div>
-              <div>{activeRecord.aircraftOrProduct}</div>
+              <div className="font-medium text-[var(--ink-secondary)]">
+                {activeRecord.aircraftOrProduct}
+              </div>
+              <div className="flex items-center gap-1.5 font-mono-code text-[10.5px]">
+                <Radar className="h-3 w-3 text-[var(--cobalt-700)]" />
+                <span>{activeRecord.authority} -&gt; PK Register</span>
+              </div>
               <div>PM: {activeRecord.programManager}</div>
             </div>
           </div>
@@ -411,8 +426,8 @@ export function SopFlowchartView({
               {completedSteps.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                    <span>Layer Selesai ({completedSteps.length}) · Klik untuk melihat ringkasan</span>
-                    <span className="font-mono-code text-[#1A5C41]">Terverifikasi</span>
+                    <span>Completed Layers ({completedSteps.length}) · Click to view summary</span>
+                    <span className="font-mono-code text-[#1A5C41]">Verified</span>
                   </div>
 
                   {completedSteps.map((stepMeta) => {
@@ -482,7 +497,12 @@ export function SopFlowchartView({
                 </div>
               )}
 
-              {/* 2. SPOTLIGHT ACTIVE INFOGRAPHIC LAYER */}
+              {/* 2. PRE-WORKFLOW AI RECOMMENDATION & GUARDRAILS DECK */}
+              <div className="mb-3">
+                <AiRecommendationDeck record={activeRecord} context="workflow" />
+              </div>
+
+              {/* 3. SPOTLIGHT ACTIVE INFOGRAPHIC LAYER */}
               <WorkflowLayerStage
                 key={`${activeRecord.id}-${activeRecord.currentStep}-${activeRecord.status}-${Boolean(
                   activeRecord.form3902?.signedAt
@@ -520,7 +540,7 @@ export function SopFlowchartView({
                         </span>
                         <div>
                           <div className="font-mono-code text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                            LAYER BERIKUTNYA
+                            NEXT LAYER
                           </div>
                           <div className="text-[13px] font-semibold text-[var(--ink-secondary)]">
                             {nextStepMeta.step}. {nextStepMeta.title} · {nextStepMeta.actor}
@@ -543,10 +563,10 @@ export function SopFlowchartView({
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--rule-hairline)] pb-3">
                 <div>
                   <h2 className="text-[15.5px] font-semibold text-[var(--ink-primary)]">
-                    Ringkasan Seluruh 9 Layer &amp; Antrean AD Aktif
+                    9-Layer Overview &amp; Active AD Queue
                   </h2>
                   <p className="text-[12px] text-[var(--ink-secondary)]">
-                    Klik berkas AD mana pun di bawah untuk langsung menjalankannya dalam mode Infografis Layer per Flow
+                    Click any AD dossier below to run it directly in Layer-by-Flow mode
                   </p>
                 </div>
                 <span className="font-mono-code text-[11px] text-[var(--ink-muted)]">
@@ -586,7 +606,7 @@ export function SopFlowchartView({
                           </div>
                         </div>
                         <span className="font-mono-code text-[11px] font-semibold text-[var(--ink-muted)]">
-                          {queued.length} berkas
+                          {queued.length} dossiers
                         </span>
                       </div>
 

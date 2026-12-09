@@ -17,15 +17,15 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IMSIS DKPPU · Adopsi DGCA Airworthiness Directive",
+  title: "IMSIS DKPPU · DGCA Airworthiness Directive Adoption",
   description:
-    "Sistem pelacakan status dan alur penerbitan DGCA Airworthiness Directive (Adopsi AD Asing) berdasarkan CASR Part 39 dan SI 39-01.",
+    "Real-time tracking and issuance workflow for DGCA Airworthiness Directives (Foreign AD Adoption) under CASR Part 39 and SI 39-01.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="id"
+      lang="en"
       className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[var(--paper-canvas)] text-[var(--ink-primary)] font-sans selection:bg-[#174B87]/15 selection:text-[#14181F]">

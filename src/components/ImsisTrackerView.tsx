@@ -14,6 +14,8 @@ import type {
   TechnicalDiscipline,
 } from "@/lib/sop-types";
 import { AdDetailWorkbench } from "./AdDetailWorkbench";
+import { AiRecommendationDeck } from "./AiRecommendationDeck";
+import { SearchableSelect } from "./SearchableSelect";
 
 interface ImsisTrackerViewProps {
   records: AdRecord[];
@@ -60,16 +62,16 @@ export function ImsisTrackerView({
 
   const statusCounts = useMemo(() => {
     const map: Record<ImsisStatus, number> = {
-      Pengumpulan: 0,
-      Diterima: 0,
-      Didisposisi: 0,
-      "Dalam evaluasi": 0,
-      Diverifikasi: 0,
-      Diadopsi: 0,
-      "Konsep AD": 0,
-      Ditandatangani: 0,
-      Diterbitkan: 0,
-      Ditutup: 0,
+      Collected: 0,
+      Received: 0,
+      Dispatched: 0,
+      "In Evaluation": 0,
+      Verified: 0,
+      Adopted: 0,
+      "Draft AD": 0,
+      Signed: 0,
+      Published: 0,
+      Closed: 0,
     };
     for (const r of records) {
       map[r.status] += 1;
@@ -113,14 +115,14 @@ export function ImsisTrackerView({
   return (
     <div className="space-y-4">
       {/* Program Manager Real-Time Status Strip (mirrors PDF left column in horizontal compact form) */}
-      <section aria-label="Status IMSIS Real Time" className="hairline-card">
+      <section aria-label="Real-Time IMSIS Status" className="hairline-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-4 py-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="font-semibold text-[var(--ink-primary)]">
-              Pemantauan Status IMSIS Real Time (Program Manager)
+              Real-Time IMSIS Status Monitor (Program Manager)
             </span>
             <span className="text-[var(--ink-muted)]">
-              · Klik status untuk menyaring daftar AD
+              · Click a status to filter AD list
             </span>
           </div>
           {statusFilter !== "ALL" && (
@@ -129,16 +131,16 @@ export function ImsisTrackerView({
               onClick={() => setStatusFilter("ALL")}
               className="font-mono-code text-[11px] font-medium text-[var(--cobalt-700)] hover:underline cursor-pointer"
             >
-              Tampilkan semua ({records.length})
+              Show all ({records.length})
             </button>
           )}
         </div>
 
         <div className="grid grid-cols-3 divide-x divide-y divide-[var(--rule-hairline)] sm:grid-cols-5 lg:grid-cols-9 lg:divide-y-0">
-          {[...PM_STATUS_SEQUENCE, "Ditutup" as ImsisStatus].map((st) => {
+          {[...PM_STATUS_SEQUENCE, "Closed" as ImsisStatus].map((st) => {
             const count = statusCounts[st];
             const active = statusFilter === st;
-            const isPublished = st === "Diterbitkan";
+            const isPublished = st === "Published";
             return (
               <button
                 key={st}
@@ -195,44 +197,47 @@ export function ImsisTrackerView({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nomor AD asing, DGCA AD, pesawat, atau tiket IMSIS..."
+                placeholder="Search foreign AD, DGCA AD, aircraft, or IMSIS ticket..."
                 className="w-full border border-[var(--rule-strong)] bg-white py-1.5 pr-2.5 pl-8 text-[12.5px] text-[var(--ink-primary)] outline-none focus:border-[var(--cobalt-700)]"
               />
             </div>
 
-            <select
+            <SearchableSelect
               value={authorityFilter}
-              onChange={(e) =>
-                setAuthorityFilter(e.target.value as ForeignAuthority | "ALL")
+              onChange={(val) =>
+                setAuthorityFilter(val as ForeignAuthority | "ALL")
               }
-              aria-label="Filter otoritas asal"
-              className="border border-[var(--rule-strong)] bg-white px-2.5 py-1.5 text-[12px] text-[var(--ink-primary)] outline-none focus:border-[var(--cobalt-700)]"
-            >
-              <option value="ALL">Semua Otoritas</option>
-              {AUTHORITIES.map((a) => (
-                <option key={a.code} value={a.code}>
-                  {a.code}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "ALL", label: "All Authorities" },
+                ...AUTHORITIES.map((a) => ({
+                  value: a.code,
+                  label: a.code,
+                  sublabel: `${a.country} · ${a.fullName}`,
+                })),
+              ]}
+              searchPlaceholder="Search authority (FAA, EASA...)"
+              ariaLabel="Filter by authority"
+              className="w-[155px]"
+              menuWidthClass="min-w-[240px]"
+            />
 
-            <select
+            <SearchableSelect
               value={disciplineFilter}
-              onChange={(e) =>
-                setDisciplineFilter(
-                  e.target.value as TechnicalDiscipline | "ALL"
-                )
+              onChange={(val) =>
+                setDisciplineFilter(val as TechnicalDiscipline | "ALL")
               }
-              aria-label="Filter disiplin teknis"
-              className="border border-[var(--rule-strong)] bg-white px-2.5 py-1.5 text-[12px] text-[var(--ink-primary)] outline-none focus:border-[var(--cobalt-700)]"
-            >
-              <option value="ALL">Semua Disiplin</option>
-              {DISCIPLINES.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "ALL", label: "All Disciplines" },
+                ...DISCIPLINES.map((d) => ({
+                  value: d,
+                  label: d,
+                })),
+              ]}
+              searchPlaceholder="Search technical discipline..."
+              ariaLabel="Filter by technical discipline"
+              className="w-[170px]"
+              menuWidthClass="min-w-[220px]"
+            />
 
             {hasFilters && (
               <button
@@ -251,10 +256,10 @@ export function ImsisTrackerView({
             <table className="w-full border-collapse text-left text-[12.5px]">
               <thead>
                 <tr className="border-b border-[var(--rule-hairline)] bg-[var(--paper-canvas)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                  <th className="px-4 py-2.5">AD Asing &amp; Tiket</th>
-                  <th className="px-3 py-2.5">Pesawat / Subjek</th>
-                  <th className="px-3 py-2.5">Disiplin</th>
-                  <th className="px-4 py-2.5 text-right">Status IMSIS</th>
+                  <th className="px-4 py-2.5">Foreign AD &amp; Ticket</th>
+                  <th className="px-3 py-2.5">Aircraft / Subject</th>
+                  <th className="px-3 py-2.5">Discipline</th>
+                  <th className="px-4 py-2.5 text-right">IMSIS Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--rule-hairline)]">
@@ -278,7 +283,7 @@ export function ImsisTrackerView({
                           </span>
                           {record.isUrgent && (
                             <span className="border border-[#992626]/40 bg-[#FBEEEE] px-1 py-0.2 font-mono-code text-[9.5px] font-semibold text-[#992626]">
-                              PRIORITAS
+                              PRIORITY
                             </span>
                           )}
                         </div>
@@ -304,7 +309,7 @@ export function ImsisTrackerView({
                           {record.discipline}
                         </span>
                         <div className="mt-1 font-mono-code text-[10.5px] text-[var(--ink-muted)]">
-                          Tahap {record.currentStep}/9
+                          Step {record.currentStep}/9
                         </div>
                       </td>
 
@@ -315,7 +320,7 @@ export function ImsisTrackerView({
                           {record.status}
                         </span>
                         <div className="mt-1 font-mono-code text-[10.5px] text-[var(--ink-muted)]">
-                          Efektif {record.foreignEffectiveDate}
+                          Effective {record.foreignEffectiveDate}
                         </div>
                       </td>
                     </tr>
@@ -327,7 +332,7 @@ export function ImsisTrackerView({
                       colSpan={4}
                       className="px-4 py-10 text-center text-[12.5px] text-[var(--ink-muted)]"
                     >
-                      Tidak ada rekaman AD yang sesuai filter pencarian.
+                      No AD records match your current search filters.
                     </td>
                   </tr>
                 )}
@@ -337,8 +342,8 @@ export function ImsisTrackerView({
 
           <div className="flex items-center justify-between border-t border-[var(--rule-hairline)] bg-[var(--paper-canvas)] px-4 py-2 text-[11.5px] text-[var(--ink-muted)]">
             <span>
-              Menampilkan <strong className="text-[var(--ink-primary)]">{filteredRecords.length}</strong> dari{" "}
-              <strong className="text-[var(--ink-primary)]">{records.length}</strong> AD asing tercatat di IMSIS
+              Showing <strong className="text-[var(--ink-primary)]">{filteredRecords.length}</strong> of{" "}
+              <strong className="text-[var(--ink-primary)]">{records.length}</strong> foreign ADs logged in IMSIS
             </span>
             <span className="font-mono-code">SI 39-01 (KP 468/2014)</span>
           </div>
@@ -348,16 +353,21 @@ export function ImsisTrackerView({
         <div className="space-y-2.5 lg:col-span-5 lg:sticky lg:top-[140px]">
           {selectedRecord && (
             <>
+              <AiRecommendationDeck
+                record={selectedRecord}
+                context="tracker"
+                compact
+              />
               <div className="flex items-center justify-between border border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-4 py-2 text-[12px]">
                 <span className="text-[var(--ink-secondary)]">
-                  Ingin menjalankan berkas ini secara visual di diagram?
+                  Want to execute this dossier visually in the diagram?
                 </span>
                 <button
                   type="button"
                   onClick={() => onOpenInWorkflow(selectedRecord.id)}
                   className="font-medium text-[var(--cobalt-700)] hover:underline cursor-pointer"
                 >
-                  Buka di Workflow SOP -&gt;
+                  Open in SOP Workflow -&gt;
                 </button>
               </div>
               <AdDetailWorkbench

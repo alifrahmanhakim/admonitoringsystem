@@ -34,9 +34,9 @@ export function ImsisWorkspace() {
   );
   const [newAdOpen, setNewAdOpen] = useState(false);
 
-  const publishedCount = records.filter((r) => r.status === "Diterbitkan").length;
+  const publishedCount = records.filter((r) => r.status === "Published").length;
   const totalActiveCount = records.filter(
-    (r) => r.status !== "Diterbitkan" && r.status !== "Ditutup"
+    (r) => r.status !== "Published" && r.status !== "Closed"
   ).length;
 
   function handleCreateAd(input: NewAdInput) {
@@ -47,7 +47,7 @@ export function ImsisWorkspace() {
 
     const newRecord: AdRecord = {
       id,
-      imsisTicket: "BELUM-REGISTRASI",
+      imsisTicket: "UNREGISTERED",
       foreignAdNumber: input.foreignAdNumber,
       authority: input.authority,
       aircraftOrProduct: input.aircraftOrProduct,
@@ -57,12 +57,12 @@ export function ImsisWorkspace() {
       discipline: input.discipline,
       programManager: input.programManager,
       currentStep: 1,
-      status: "Pengumpulan",
+      status: "Collected",
       isUrgent: input.isUrgent,
       dispositionChain: [
-        { role: "Direktur", officer: "Dr. M. Lukman Hakim", completed: false },
-        { role: "Kasubdit", officer: "Budi Santoso, S.T., M.T.", completed: false },
-        { role: "Koordinator E&ET", officer: "Rina Kurniawati, S.T.", completed: false },
+        { role: "Director", officer: "Dr. M. Lukman Hakim", completed: false },
+        { role: "Deputy Director", officer: "Budi Santoso, S.T., M.T.", completed: false },
+        { role: "E&ET Coordinator", officer: "Rina Kurniawati, S.T.", completed: false },
         { role: "PM", officer: input.programManager, completed: false },
       ],
       auditTrail: [
@@ -72,7 +72,7 @@ export function ImsisWorkspace() {
           step: 1,
           actor: input.programManager,
           role: "Program Manager",
-          summary: `Pengumpulan ${input.foreignAdNumber} dari otoritas ${input.authority}. Menunggu input Admin ke IMSIS (Tahap 2).`,
+          summary: `Collected ${input.foreignAdNumber} from ${input.authority}. Awaiting Admin input to IMSIS (Step 2).`,
         },
       ],
     };
@@ -88,14 +88,14 @@ export function ImsisWorkspace() {
       prev.map((rec, idx) => {
         if (rec.id !== id) return rec;
         const ticketNo =
-          rec.imsisTicket === "BELUM-REGISTRASI"
+          rec.imsisTicket === "UNREGISTERED"
             ? `IMSIS-AD-2026-${108 + idx}`
             : rec.imsisTicket;
         return {
           ...rec,
           imsisTicket: ticketNo,
           currentStep: 2,
-          status: "Diterima",
+          status: "Received",
           auditTrail: [
             ...rec.auditTrail,
             {
@@ -104,7 +104,7 @@ export function ImsisWorkspace() {
               step: 2,
               actor: "Siti Rahmawati",
               role: "Admin",
-              summary: `AD asing diinput ke IMSIS dengan nomor tiket ${ticketNo}. Status IMSIS: Diterima.`,
+              summary: `Foreign AD registered in IMSIS under ticket ${ticketNo}. IMSIS Status: Received.`,
             },
           ],
         };
@@ -124,7 +124,7 @@ export function ImsisWorkspace() {
           return {
             ...rec,
             currentStep: 3,
-            status: "Didisposisi",
+            status: "Dispatched",
             dispositionChain: updatedChain,
             auditTrail: [
               ...rec.auditTrail,
@@ -133,9 +133,9 @@ export function ImsisWorkspace() {
                 timestamp: ts,
                 step: 3,
                 actor: "Dr. M. Lukman Hakim",
-                role: "Direktur",
+                role: "Director",
                 summary:
-                  "Disposisi berjenjang dimulai dari Direktur menuju Kasubdit dan Koordinator E&ET.",
+                  "Tiered disposition initiated from Director to Deputy Director and E&ET Coordinator.",
               },
             ],
           };
@@ -153,7 +153,7 @@ export function ImsisWorkspace() {
           return {
             ...rec,
             currentStep: allDone ? 4 : 3,
-            status: allDone ? "Dalam evaluasi" : "Didisposisi",
+            status: allDone ? "In Evaluation" : "Dispatched",
             dispositionChain: updatedChain,
             auditTrail: [
               ...rec.auditTrail,
@@ -164,8 +164,8 @@ export function ImsisWorkspace() {
                 actor: rec.dispositionChain[nextPendingIdx].officer,
                 role: hopRole === "PM" ? "Program Manager" : hopRole,
                 summary: allDone
-                  ? `Disposisi berjenjang selesai diterima PM. Diteruskan ke Spesialis ${rec.discipline} untuk evaluasi Form 39-01.`
-                  : `Disposisi disetujui oleh ${hopRole} dan diteruskan ke jenjang berikutnya.`,
+                  ? `Tiered disposition received by PM. Routed to ${rec.discipline} Specialist for Form 39-01 evaluation.`
+                  : `Disposition approved by ${hopRole} and forwarded to next tier.`,
               },
             ],
           };
@@ -174,7 +174,7 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 4,
-          status: "Dalam evaluasi",
+          status: "In Evaluation",
         };
       })
     );
@@ -191,7 +191,7 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 5,
-          status: "Diverifikasi",
+          status: "Verified",
           form3901: {
             ...data,
             decision: "pending",
@@ -203,8 +203,8 @@ export function ImsisWorkspace() {
               timestamp: ts,
               step: 4,
               actor: data.specialistName,
-              role: "Spesialis",
-              summary: `Evaluasi teknis ${data.formNumber} selesai dan dikirim ke Tahap 5 (Pemeriksaan hasil evaluasi).`,
+              role: "Specialist",
+              summary: `Technical evaluation ${data.formNumber} completed and submitted to Step 5 (Evaluation Review).`,
             },
           ],
         };
@@ -224,13 +224,13 @@ export function ImsisWorkspace() {
         if (rec.id !== id) return rec;
         const baseForm: Form3901Data = rec.form3901 ?? {
           formNumber: `F39-01/DKPPU/2026/${rec.imsisTicket.slice(-3)}`,
-          specialistName: `Spesialis ${rec.discipline}`,
+          specialistName: `${rec.discipline} Specialist`,
           discipline: rec.discipline,
-          affectedFleetIndonesia: "Tercatat pada evaluasi teknis",
+          affectedFleetIndonesia: "Recorded in technical evaluation",
           applicabilitySummary: rec.subject,
-          technicalEvaluation: "Evaluasi teknis telah dilakukan.",
+          technicalEvaluation: "Technical evaluation completed.",
           complianceRecommendation:
-            decision === "ya" ? "Diadopsi" : "Tidak diadopsi",
+            decision === "ya" ? "Adopted" : "Not Adopted",
           decision,
         };
 
@@ -238,7 +238,7 @@ export function ImsisWorkspace() {
           return {
             ...rec,
             currentStep: 5,
-            status: "Ditutup",
+            status: "Closed",
             form3901: {
               ...baseForm,
               reviewedBy: reviewer,
@@ -253,9 +253,9 @@ export function ImsisWorkspace() {
                 timestamp: ts,
                 step: 5,
                 actor: reviewer,
-                role: "Spesialis",
+                role: "Specialist",
                 summary:
-                  "Keputusan review Form 39-01: Tidak diadopsi. Disampaikan melalui kolom IMSIS; status ditutup.",
+                  "Form 39-01 review decision: Not adopted. Recorded in IMSIS column; status closed.",
               },
             ],
           };
@@ -264,7 +264,7 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 6,
-          status: "Diadopsi",
+          status: "Adopted",
           form3901: {
             ...baseForm,
             reviewedBy: reviewer,
@@ -278,9 +278,9 @@ export function ImsisWorkspace() {
               timestamp: ts,
               step: 5,
               actor: reviewer,
-              role: "Spesialis",
+              role: "Specialist",
               summary:
-                "Review Form 39-01 terverifikasi. Keputusan: Diadopsi (Ya), diteruskan ke PM untuk penetapan adopsi.",
+                "Form 39-01 review verified. Decision: Adopted (Yes), routed to PM for adoption determination.",
             },
           ],
         };
@@ -297,15 +297,15 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 7,
-          status: "Konsep AD",
+          status: "Draft AD",
           form3902: rec.form3902 ?? {
             dgcaAdNumber: nextAdNo,
             draftedBy: "Siti Rahmawati",
             draftedAt: ts,
             effectiveDate: rec.foreignEffectiveDate,
             complianceWindow:
-              "Sesuai jadwal kepatuhan pada AD otoritas negara desain.",
-            regulatorySummary: `Mengadopsi ${rec.foreignAdNumber} berdasarkan CASR Part 39 dan SI 39-01 untuk ${rec.aircraftOrProduct}.`,
+              "Per compliance schedule in the State of Design AD.",
+            regulatorySummary: `Adopts ${rec.foreignAdNumber} under CASR Part 39 and SI 39-01 for ${rec.aircraftOrProduct}.`,
           },
           auditTrail: [
             ...rec.auditTrail,
@@ -315,7 +315,7 @@ export function ImsisWorkspace() {
               step: 6,
               actor: rec.programManager,
               role: "Program Manager",
-              summary: `Penetapan adopsi disetujui PM. Admin menyiapkan konsep ${nextAdNo} pada Form 39-02.`,
+              summary: `Adoption determination approved by PM. Admin drafting ${nextAdNo} on Form 39-02.`,
             },
           ],
         };
@@ -331,7 +331,7 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 8,
-          status: "Ditandatangani",
+          status: "Signed",
           form3902: {
             ...data,
             signedBy: "Dr. M. Lukman Hakim",
@@ -345,15 +345,15 @@ export function ImsisWorkspace() {
               step: 7,
               actor: data.draftedBy,
               role: "Admin",
-              summary: `Konsep ${data.dgcaAdNumber} (Form 39-02) selesai disusun.`,
+              summary: `Draft ${data.dgcaAdNumber} (Form 39-02) completed.`,
             },
             {
               id: `${rec.id}-sign-${Date.now() + 1}`,
               timestamp: ts,
               step: 8,
               actor: "Dr. M. Lukman Hakim",
-              role: "Direktur",
-              summary: `Direktur menandatangani dan menerbitkan Form 39-02 (${data.dgcaAdNumber}).`,
+              role: "Director",
+              summary: `Director signed and issued Form 39-02 (${data.dgcaAdNumber}).`,
             },
           ],
         };
@@ -369,7 +369,7 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 8,
-          status: "Ditandatangani",
+          status: "Signed",
           form3902: {
             ...rec.form3902,
             signedBy: "Dr. M. Lukman Hakim",
@@ -392,15 +392,15 @@ export function ImsisWorkspace() {
         return {
           ...rec,
           currentStep: 9,
-          status: "Diterbitkan",
+          status: "Published",
           publication: {
             dgcaPortalUrl: portalUrl,
             livingFileRef,
-            publishedBy: "Admin (konfirmasi)",
+            publishedBy: "Admin (to confirm)",
             publishedAt: ts,
             imsisUploadedAt: ts,
             notifiedParties: [
-              `${rec.form3901?.specialistName ?? `Spesialis ${rec.discipline}`} (Spesialis)`,
+              `${rec.form3901?.specialistName ?? `${rec.discipline} Specialist`} (Specialist)`,
               `${rec.programManager} (PM)`,
             ],
             executorConfirmed: false,
@@ -411,9 +411,9 @@ export function ImsisWorkspace() {
               id: `${rec.id}-pub-${Date.now()}`,
               timestamp: ts,
               step: 9,
-              actor: "Admin (konfirmasi)",
+              actor: "Admin (to confirm)",
               role: "Admin",
-              summary: `Dipublikasikan ke Situs DGCA (${portalUrl}), living file (${livingFileRef}), diunggah ke IMSIS, dan tembusan dikirim ke Spesialis dan PM.`,
+              summary: `Published to DGCA Portal (${portalUrl}), living file (${livingFileRef}), uploaded to IMSIS, and copied to Specialist and PM.`,
             },
           ],
         };
@@ -428,9 +428,9 @@ export function ImsisWorkspace() {
         if (rec.id !== id) return rec;
         return {
           ...rec,
-          imsisTicket: "BELUM-REGISTRASI",
+          imsisTicket: "UNREGISTERED",
           currentStep: 1,
-          status: "Pengumpulan",
+          status: "Collected",
           dispositionChain: rec.dispositionChain.map((h) => ({
             ...h,
             completed: false,
@@ -446,7 +446,7 @@ export function ImsisWorkspace() {
               step: 1,
               actor: rec.programManager,
               role: "Program Manager",
-              summary: `Simulasi alur SOP diulang dari Tahap 1 untuk ${rec.foreignAdNumber}.`,
+              summary: `SOP workflow simulation restarted from Step 1 for ${rec.foreignAdNumber}.`,
             },
           ],
         };
@@ -467,7 +467,8 @@ export function ImsisWorkspace() {
       />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6">
-        {activeTab === "flowchart" && (
+        <div key={activeTab} className="animate-page-enter">
+          {activeTab === "flowchart" && (
           <SopFlowchartView
             records={records}
             selectedId={selectedId}
@@ -522,6 +523,7 @@ export function ImsisWorkspace() {
             initialRecordId={livingFileFocusId}
           />
         )}
+        </div>
       </main>
 
       <footer className="no-print border-t border-[var(--rule-hairline)] bg-[var(--paper-sheet)]">

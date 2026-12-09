@@ -52,19 +52,19 @@ export function AdDetailWorkbench({
   // Form 39-01 drafting states (Step 4)
   const [fleetText, setFleetText] = useState(
     record.form3901?.affectedFleetIndonesia ??
-      "Periksa basis data registrasi PK (AOC/OC aktif)"
+      "Verify Indonesian Civil Aircraft Register (PK) active AOC/OC fleet"
   );
   const [applicabilityText, setApplicabilityText] = useState(
     record.form3901?.applicabilitySummary ??
-      `Berlaku untuk ${record.aircraftOrProduct} sesuai nomor seri AD ${record.foreignAdNumber}.`
+      `Applicable to ${record.aircraftOrProduct} per ${record.foreignAdNumber} serial range.`
   );
   const [evalText, setEvalText] = useState(
     record.form3901?.technicalEvaluation ??
-      "Evaluasi kesesuaian metode inspeksi dan dampak keselamatan terhadap armada registrasi Indonesia."
+      "Technical evaluation of inspection method and safety impact on Indonesian-registered fleet."
   );
   const [recText, setRecText] = useState(
     record.form3901?.complianceRecommendation ??
-      "Direkomendasikan untuk diadopsi penuh sesuai batas waktu otoritas asal."
+      "Recommended for full adoption matching State of Design compliance deadlines."
   );
 
   // Step 5 verification states
@@ -82,11 +82,11 @@ export function AdDetailWorkbench({
   );
   const [complianceWindow, setComplianceWindow] = useState(
     record.form3902?.complianceWindow ??
-      "Sesuai jadwal kepatuhan pada AD negara desain sejak tanggal efektif DGCA AD."
+      "Per State of Design AD compliance schedule from DGCA AD effective date."
   );
   const [regulatorySummary, setRegulatorySummary] = useState(
     record.form3902?.regulatorySummary ??
-      `Mengadopsi ${record.foreignAdNumber} berdasarkan CASR Part 39 dan SI 39-01. Operator wajib memenuhi tindakan teknis pada dokumen referensi.`
+      `Adopts ${record.foreignAdNumber} under CASR Part 39 and SI 39-01. Operators must comply with technical actions in the referenced document.`
   );
 
   // Step 9 publication states
@@ -143,13 +143,13 @@ export function AdDetailWorkbench({
             </dd>
           </div>
           <div>
-            <dt className="text-[var(--ink-muted)]">Diterima IMSIS</dt>
+            <dt className="text-[var(--ink-muted)]">IMSIS Received</dt>
             <dd className="font-mono-code mt-0.5 text-[var(--ink-primary)]">
               {record.receivedDate}
             </dd>
           </div>
           <div>
-            <dt className="text-[var(--ink-muted)]">Efektif AD Asing</dt>
+            <dt className="text-[var(--ink-muted)]">Foreign AD Effective</dt>
             <dd className="font-mono-code mt-0.5 text-[var(--ink-primary)]">
               {record.foreignEffectiveDate}
             </dd>
@@ -161,18 +161,18 @@ export function AdDetailWorkbench({
       <div className="border-b border-[var(--rule-hairline)] px-5 py-3">
         <div className="mb-1.5 flex items-center justify-between text-[11px]">
           <span className="font-medium text-[var(--ink-secondary)]">
-            Posisi Alur SOP: Tahap {record.currentStep} dari 9
+            SOP Workflow Position: Step {record.currentStep} of 9
             {currentStepDef ? ` (${currentStepDef.title})` : ""}
           </span>
           <span className="font-mono-code text-[var(--ink-muted)]">
-            {record.status === "Ditutup" ? "Ditutup di Tahap 5" : `Tahap ${record.currentStep}/9`}
+            {record.status === "Closed" ? "Closed at Step 5" : `Step ${record.currentStep}/9`}
           </span>
         </div>
         <div className="grid grid-cols-9 gap-1">
           {SOP_STEPS.map((s) => {
             const isPast = s.step < record.currentStep;
             const isCurrent = s.step === record.currentStep;
-            const isClosed = record.status === "Ditutup";
+            const isClosed = record.status === "Closed";
             let barClass = "bg-[#E4E2DB]";
             if (isClosed && s.step <= 5) {
               barClass = s.step === 5 ? "bg-[#525B68]" : "bg-[#9CA3AF]";
@@ -180,14 +180,14 @@ export function AdDetailWorkbench({
               barClass = "bg-[#174B87]";
             } else if (isCurrent) {
               barClass =
-                record.status === "Diterbitkan"
+                record.status === "Published"
                   ? "bg-[#174B87]"
                   : "bg-[#8C500F]";
             }
             return (
               <div
                 key={s.step}
-                title={`Tahap ${s.step}: ${s.title}`}
+                title={`Step ${s.step}: ${s.title}`}
                 className={`h-1.5 ${barClass}`}
               />
             );
@@ -199,7 +199,7 @@ export function AdDetailWorkbench({
       <div className="flex border-b border-[var(--rule-hairline)] bg-[var(--paper-canvas)] px-3 text-[12px]">
         {(
           [
-            { id: "aksi", label: "Tindakan Tahap Ini" },
+            { id: "aksi", label: "Current Step Action" },
             { id: "form3901", label: "Form 39-01" },
             { id: "form3902", label: "Form 39-02" },
             { id: "audit", label: `Log (${record.auditTrail.length})` },
@@ -228,47 +228,47 @@ export function AdDetailWorkbench({
         {subTab === "aksi" && (
           <div className="space-y-4">
             {/* Step 1: Pengumpulan -> Step 2 Input ke IMSIS */}
-            {record.currentStep === 1 && record.status === "Pengumpulan" && (
+            {record.currentStep === 1 && record.status === "Collected" && (
               <div className="space-y-3">
                 <StepInstruction
                   step={2}
-                  actor="Admin · Input ke IMSIS"
+                  actor="Admin · Input to IMSIS"
                   activeRole={activeRole}
-                  text="AD asing telah dikumpulkan oleh Program Manager (Tahap 1). Admin perlu mendaftarkan berkas ini ke IMSIS agar mendapat nomor tiket dan status Diterima."
+                  text="Foreign AD has been collected by the Program Manager (Step 1). Admin must register this dossier into IMSIS to assign a ticket number and Received status."
                 />
                 <button
                   type="button"
                   onClick={() => onInputToImsis(record.id)}
                   className="inline-flex w-full items-center justify-center gap-2 bg-[var(--cobalt-700)] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[var(--cobalt-800)] cursor-pointer"
                 >
-                  <span>Input ke IMSIS oleh Admin (Tahap 2 · Diterima)</span>
+                  <span>Input to IMSIS by Admin (Step 2 · Received)</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
 
-            {/* Step 2: Diterima -> start Step 3 Disposisi */}
-            {record.currentStep === 2 && record.status === "Diterima" && (
+            {/* Step 2: Received -> start Step 3 Disposition */}
+            {record.currentStep === 2 && record.status === "Received" && (
               <div className="space-y-3">
                 <StepInstruction
                   step={3}
-                  actor="Direktur -> Kasubdit -> Koordinator E&ET -> PM"
+                  actor="Director -> Deputy Director -> E&ET Coordinator -> PM"
                   activeRole={activeRole}
-                  text="AD asing telah diinput Admin ke IMSIS. Langkah berikutnya memulai disposisi berjenjang dari Direktur menuju Program Manager."
+                  text="Foreign AD is registered in IMSIS. Next step is initiating tiered disposition from the Director down to the Program Manager."
                 />
                 <button
                   type="button"
                   onClick={() => onAdvanceDisposition(record.id)}
                   className="inline-flex w-full items-center justify-center gap-2 bg-[var(--cobalt-700)] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[var(--cobalt-800)] cursor-pointer"
                 >
-                  <span>Mulai Disposisi Berjenjang (Tahap 3)</span>
+                  <span>Start Tiered Disposition (Step 3)</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
 
-            {/* Step 3: Disposisi berjenjang */}
-            {record.currentStep === 3 && record.status === "Didisposisi" && (
+            {/* Step 3: Tiered Disposition */}
+            {record.currentStep === 3 && record.status === "Dispatched" && (
               <div className="space-y-3.5">
                 <StepInstruction
                   step={3}
@@ -319,7 +319,7 @@ export function AdDetailWorkbench({
             )}
 
             {/* Step 4: Evaluasi teknis (Form 39-01) */}
-            {record.currentStep === 4 && record.status === "Dalam evaluasi" && (
+            {record.currentStep === 4 && record.status === "In Evaluation" && (
               <form
                 className="space-y-3"
                 onSubmit={(e) => {
@@ -400,7 +400,7 @@ export function AdDetailWorkbench({
             )}
 
             {/* Step 5: Pemeriksaan hasil evaluasi + Decision Gate Diadopsi? */}
-            {record.currentStep === 5 && record.status === "Diverifikasi" && (
+            {record.currentStep === 5 && record.status === "Verified" && (
               <div className="space-y-3.5">
                 <StepInstruction
                   step={5}
@@ -488,7 +488,7 @@ export function AdDetailWorkbench({
             )}
 
             {/* Step 6: Penetapan adopsi */}
-            {record.currentStep === 6 && record.status === "Diadopsi" && (
+            {record.currentStep === 6 && record.status === "Adopted" && (
               <div className="space-y-3.5">
                 <StepInstruction
                   step={6}
@@ -508,7 +508,7 @@ export function AdDetailWorkbench({
             )}
 
             {/* Step 7: Penyusunan DGCA AD (Form 39-02) */}
-            {record.currentStep === 7 && record.status === "Konsep AD" && (
+            {record.currentStep === 7 && record.status === "Draft AD" && (
               <form
                 className="space-y-3"
                 onSubmit={(e) => {
@@ -586,7 +586,7 @@ export function AdDetailWorkbench({
             )}
 
             {/* Step 8: Ditandatangani -> Step 9 Publikasi dan unggah ke IMSIS */}
-            {record.currentStep === 8 && record.status === "Ditandatangani" && (
+            {record.currentStep === 8 && record.status === "Signed" && (
               <div className="space-y-3.5">
                 <div className="sop-dashed bg-[var(--paper-canvas)] p-3.5 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--ink-primary)]">
@@ -642,11 +642,11 @@ export function AdDetailWorkbench({
             )}
 
             {/* Step 9: Diterbitkan */}
-            {record.status === "Diterbitkan" && record.publication && (
+            {record.status === "Published" && record.publication && (
               <div className="space-y-3.5">
                 <div className="border border-[var(--cobalt-700)] bg-[var(--cobalt-100)] p-3.5">
                   <p className="font-mono-code text-[11px] font-semibold uppercase tracking-wide text-[var(--cobalt-700)]">
-                    Status Akhir: AD Terbit dan Ada di IMSIS
+                    Final Status: AD Published and Available in IMSIS
                   </p>
                   <p className="mt-1 font-mono-code text-[15px] font-semibold text-[var(--ink-primary)]">
                     {record.form3902?.dgcaAdNumber}
@@ -695,11 +695,11 @@ export function AdDetailWorkbench({
             )}
 
             {/* Closed / Tidak diadopsi */}
-            {record.status === "Ditutup" && (
+            {record.status === "Closed" && (
               <div className="space-y-3">
                 <div className="border border-[#C8CDD5] bg-[#ECEEF1] p-3.5">
                   <p className="font-mono-code text-[11px] font-semibold uppercase tracking-wide text-[#4C5562]">
-                    Tidak Diadopsi · Status IMSIS: Ditutup
+                    Not Adopted · IMSIS Status: Closed
                   </p>
                   <p className="mt-1.5 text-[12.5px] text-[var(--ink-primary)]">
                     {record.form3901?.notAdoptedReasonImsis}

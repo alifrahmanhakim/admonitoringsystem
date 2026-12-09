@@ -7,46 +7,46 @@ export function getStatusToken(status: ImsisStatus): {
   shortLabel: string;
 } {
   switch (status) {
-    case "Diterbitkan":
+    case "Published":
       return {
         bg: "bg-[#E8F0F9]",
         text: "text-[#174B87]",
         border: "border-[#174B87]",
-        shortLabel: "Diterbitkan",
+        shortLabel: "Published",
       };
-    case "Ditandatangani":
-    case "Diadopsi":
-    case "Diverifikasi":
+    case "Signed":
+    case "Adopted":
+    case "Verified":
       return {
         bg: "bg-[#EAF4EF]",
         text: "text-[#1A5C41]",
         border: "border-[#B6D9C7]",
         shortLabel: status,
       };
-    case "Dalam evaluasi":
-    case "Konsep AD":
+    case "In Evaluation":
+    case "Draft AD":
       return {
         bg: "bg-[#FBF3E6]",
         text: "text-[#8C500F]",
         border: "border-[#E6CEA5]",
         shortLabel: status,
       };
-    case "Ditutup":
+    case "Closed":
       return {
         bg: "bg-[#ECEEF1]",
         text: "text-[#4C5562]",
         border: "border-[#C8CDD5]",
-        shortLabel: "Ditutup",
+        shortLabel: "Closed",
       };
-    case "Pengumpulan":
+    case "Collected":
       return {
         bg: "bg-[#F7F6F2]",
         text: "text-[#5A6270]",
         border: "border-[#C4C0B6]",
-        shortLabel: "Tahap 1 · Pengumpulan",
+        shortLabel: "Step 1 · Collected",
       };
-    case "Didisposisi":
-    case "Diterima":
+    case "Dispatched":
+    case "Received":
     default:
       return {
         bg: "bg-[#F3F2ED]",
@@ -73,6 +73,6 @@ export function getAuthorityLabel(authority: ForeignAuthority): string {
 }
 
 export function getStepProgressPercent(step: number, status: ImsisStatus): number {
-  if (status === "Ditutup") return 100;
+  if (status === "Closed") return 100;
   return Math.round((step / 9) * 100);
 }

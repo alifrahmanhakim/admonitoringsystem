@@ -9,26 +9,26 @@ export type TechnicalDiscipline =
   | "PF/SC";
 
 export type ImsisStatus =
-  | "Pengumpulan"
-  | "Diterima"
-  | "Didisposisi"
-  | "Dalam evaluasi"
-  | "Diverifikasi"
-  | "Diadopsi"
-  | "Konsep AD"
-  | "Ditandatangani"
-  | "Diterbitkan"
-  | "Ditutup";
+  | "Collected"
+  | "Received"
+  | "Dispatched"
+  | "In Evaluation"
+  | "Verified"
+  | "Adopted"
+  | "Draft AD"
+  | "Signed"
+  | "Published"
+  | "Closed";
 
 export type SopStepNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type ActorRole =
   | "Program Manager"
   | "Admin"
-  | "Direktur"
-  | "Kasubdit"
-  | "Koordinator E&ET"
-  | "Spesialis";
+  | "Director"
+  | "Deputy Director"
+  | "E&ET Coordinator"
+  | "Specialist";
 
 export interface SopStepDefinition {
   step: SopStepNumber;
@@ -43,7 +43,7 @@ export interface SopStepDefinition {
 }
 
 export interface DispositionHop {
-  role: "Direktur" | "Kasubdit" | "Koordinator E&ET" | "PM";
+  role: "Director" | "Deputy Director" | "E&ET Coordinator" | "PM";
   officer: string;
   timestamp?: string;
   note?: string;
