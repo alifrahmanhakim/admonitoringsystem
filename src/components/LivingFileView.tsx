@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { Printer } from "lucide-react";
-import { REGULATORY_META } from "@/lib/sop-data";
+import { useMemo, useState } from "react";
+import { Printer, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { AUTHORITIES, DISCIPLINES, REGULATORY_META } from "@/lib/sop-data";
 import { getStatusToken } from "@/lib/status-styles";
-import type { AdRecord } from "@/lib/sop-types";
+import type {
+  AdRecord,
+  ForeignAuthority,
+  TechnicalDiscipline,
+} from "@/lib/sop-types";
 import { AiRecommendationDeck } from "./AiRecommendationDeck";
 
 interface LivingFileViewProps {
@@ -21,30 +25,142 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
       records[0]?.id
   );
   const [docType, setDocType] = useState<"39-02" | "39-01">("39-02");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [formTypeFilter, setFormTypeFilter] = useState<"ALL" | "39-02" | "39-01">("ALL");
+  const [authorityFilter, setAuthorityFilter] = useState<ForeignAuthority | "ALL">("ALL");
+  const [disciplineFilter, setDisciplineFilter] = useState<TechnicalDiscipline | "ALL">("ALL");
+  const [statusGroupFilter, setStatusGroupFilter] = useState<"ALL" | "Published" | "In Progress" | "Closed">("ALL");
+
+  const activeFilterCount =
+    (formTypeFilter !== "ALL" ? 1 : 0) +
+    (authorityFilter !== "ALL" ? 1 : 0) +
+    (disciplineFilter !== "ALL" ? 1 : 0) +
+    (statusGroupFilter !== "ALL" ? 1 : 0);
+
+  const filteredRecords = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return records.filter((r) => {
+      if (formTypeFilter === "39-02" && !r.form3902) return false;
+      if (formTypeFilter === "39-01" && !r.form3901) return false;
+      if (authorityFilter !== "ALL" && r.authority !== authorityFilter) return false;
+      if (disciplineFilter !== "ALL" && r.discipline !== disciplineFilter) return false;
+      if (statusGroupFilter === "Published" && r.status !== "Published") return false;
+      if (statusGroupFilter === "Closed" && r.status !== "Closed") return false;
+      if (
+        statusGroupFilter === "In Progress" &&
+        (r.status === "Published" || r.status === "Closed")
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        r.foreignAdNumber.toLowerCase().includes(q) ||
+        r.aircraftOrProduct.toLowerCase().includes(q) ||
+        r.discipline.toLowerCase().includes(q) ||
+        (r.form3902?.dgcaAdNumber.toLowerCase().includes(q) ?? false) ||
+        (r.form3901?.formNumber.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [
+    records,
+    searchQuery,
+    formTypeFilter,
+    authorityFilter,
+    disciplineFilter,
+    statusGroupFilter,
+  ]);
 
   const activeRecord =
     records.find((r) => r.id === selectedId) ?? recordsWithForms[0] ?? records[0];
 
-  const publishedList = records.filter((r) => r.status === "Published");
-  const closedList = records.filter((r) => r.status === "Closed");
-  const inProgressWithForm = records.filter(
+  const publishedList = filteredRecords.filter((r) => r.status === "Published");
+  const closedList = filteredRecords.filter((r) => r.status === "Closed");
+  const inProgressWithForm = filteredRecords.filter(
     (r) =>
       r.status !== "Published" &&
       r.status !== "Closed" &&
       (r.form3901 || r.form3902)
   );
 
+  function resetAllFilters() {
+    setFormTypeFilter("ALL");
+    setAuthorityFilter("ALL");
+    setDisciplineFilter("ALL");
+    setStatusGroupFilter("ALL");
+  }
+
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
       {/* Left Living File Index (4 cols) */}
       <aside className="no-print hairline-card lg:col-span-4">
-        <div className="border-b border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-4 py-3.5">
-          <h2 className="text-[14px] font-semibold text-[var(--ink-primary)]">
-            DGCA AD Living File &amp; Form Archives
-          </h2>
-          <p className="mt-0.5 text-[11.5px] text-[var(--ink-secondary)]">
-            Select a dossier to inspect Form 39-01 or Form 39-02 documents
-          </p>
+        <div className="border-b border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-4 py-3.5 space-y-2.5">
+          <div>
+            <h2 className="text-[14px] font-semibold text-[var(--ink-primary)]">
+              DGCA AD Living File &amp; Form Archives
+            </h2>
+            <p className="mt-0.5 text-[11.5px] text-[var(--ink-secondary)]">
+              Select a dossier to inspect Form 39-01 or Form 39-02 documents
+            </p>
+          </div>
+
+          {/* Search & Filter Pop-up Trigger */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search AD, aircraft, Form 39-01/02..."
+                className="w-full border border-[var(--rule-strong)] bg-white py-1.5 pr-7 pl-8 text-[12px] text-[var(--ink-primary)] outline-none focus:border-[var(--cobalt-700)]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setFilterModalOpen(true)}
+              className={`inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1.5 text-[12px] font-medium cursor-pointer ${
+                activeFilterCount > 0
+                  ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                  : "border-[var(--rule-strong)] bg-white text-[var(--ink-primary)] hover:bg-[var(--paper-hover)]"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Filter</span>
+              {activeFilterCount > 0 && (
+                <span className="bg-[var(--cobalt-700)] px-1.5 py-0.2 font-mono-code text-[10px] font-semibold text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {activeFilterCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+              <span className="text-[var(--ink-muted)]">
+                Showing {filteredRecords.length} of {records.length} dossiers
+              </span>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex items-center gap-1 font-medium text-[var(--cobalt-700)] hover:underline cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset filters</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="divide-y divide-[var(--rule-hairline)]">
@@ -385,6 +501,182 @@ export function LivingFileView({ records, initialRecordId }: LivingFileViewProps
           </article>
         )}
       </section>
+
+      {/* Pop-up Filter Modal */}
+      {filterModalOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#14181F]/45 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="living-file-filter-title"
+        >
+          <div className="animate-layer-enter w-full max-w-lg border border-[var(--rule-strong)] bg-[var(--paper-sheet)] shadow-[0_20px_48px_-12px_rgba(20,24,31,0.28)]">
+            <div className="flex items-center justify-between border-b border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-5 py-3.5">
+              <div>
+                <p className="font-mono-code text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Living File &amp; Form Archives
+                </p>
+                <h3
+                  id="living-file-filter-title"
+                  className="text-[15px] font-semibold text-[var(--ink-primary)]"
+                >
+                  Filter Documents by Type, Authority &amp; Status
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilterModalOpen(false)}
+                className="p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                aria-label="Close filter dialog"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4 p-5 text-[12.5px]">
+              {/* Form Type */}
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+                  Document / Form Type
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: "ALL", label: "All Forms" },
+                      { id: "39-02", label: "Form 39-02 (AD)" },
+                      { id: "39-01", label: "Form 39-01 (Eval)" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setFormTypeFilter(opt.id)}
+                      className={`border px-2.5 py-2 text-[12px] font-medium cursor-pointer ${
+                        formTypeFilter === opt.id
+                          ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                          : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Status Group */}
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+                  Archive Status
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {(["ALL", "Published", "In Progress", "Closed"] as const).map(
+                    (st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setStatusGroupFilter(st)}
+                        className={`border px-2 py-1.5 text-[12px] font-medium cursor-pointer ${
+                          statusGroupFilter === st
+                            ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                            : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
+                        }`}
+                      >
+                        {st === "ALL" ? "All" : st}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+
+              {/* Authority */}
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+                  State of Design Authority
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setAuthorityFilter("ALL")}
+                    className={`border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
+                      authorityFilter === "ALL"
+                        ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                        : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
+                    }`}
+                  >
+                    All
+                  </button>
+                  {AUTHORITIES.map((a) => (
+                    <button
+                      key={a.code}
+                      type="button"
+                      onClick={() => setAuthorityFilter(a.code)}
+                      className={`border px-2.5 py-1 font-mono-code text-[11.5px] font-medium cursor-pointer ${
+                        authorityFilter === a.code
+                          ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                          : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
+                      }`}
+                    >
+                      {a.code}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Discipline */}
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+                  Technical Discipline
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setDisciplineFilter("ALL")}
+                    className={`border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
+                      disciplineFilter === "ALL"
+                        ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                        : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
+                    }`}
+                  >
+                    All
+                  </button>
+                  {DISCIPLINES.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDisciplineFilter(d)}
+                      className={`border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
+                        disciplineFilter === d
+                          ? "border-[var(--cobalt-700)] bg-[var(--cobalt-100)] text-[var(--cobalt-700)]"
+                          : "border-[var(--rule-strong)] bg-white text-[var(--ink-secondary)] hover:bg-[var(--paper-hover)]"
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[var(--rule-hairline)] bg-[var(--paper-subtle)] px-5 py-3">
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Reset All</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterModalOpen(false)}
+                className="bg-[var(--cobalt-700)] px-4 py-1.5 text-[12.5px] font-medium text-white hover:bg-[var(--cobalt-800)] cursor-pointer"
+              >
+                Apply ({filteredRecords.length} results)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
