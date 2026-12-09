@@ -120,6 +120,30 @@
   filter: invert(1) brightness(1.1);
 }
 
+/* Dark mode hover state overrides */
+:root[data-theme="dark"] .hover\:bg-\[\#EAF2FA\]:hover {
+  background-color: #1e2f47 !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[\#F1F8F4\]:hover,
+:root[data-theme="dark"] .hover\:bg-\[\#E7F5EE\]:hover {
+  background-color: #1b342b !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[\#EAECEF\]:hover,
+:root[data-theme="dark"] .hover\:bg-\[\#ECEEF1\]:hover {
+  background-color: var(--paper-hover) !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[var\(--paper-hover\)\]:hover {
+  background-color: var(--paper-hover) !important;
+}
+
+:root[data-theme="dark"] .hover\:bg-\[var\(--cobalt-100\)\]\/60:hover,
+:root[data-theme="dark"] .hover\:bg-\[var\(--cobalt-100\)\]:hover {
+  background-color: #1e3350 !important;
+}
+
 @theme inline {
   --color-background: var(--paper-canvas);
   --color-foreground: var(--ink-primary);
