@@ -401,17 +401,15 @@ export function SopFlowchartView({
               )}
             </ol>
 
-            <div className="mt-4 border-t border-[var(--rule-hairline)] pt-3 text-[11px] text-[var(--ink-muted)] space-y-1.5">
-              <div className="flex items-center gap-1.5 font-mono-code text-[var(--ink-primary)] font-semibold">
-                <Plane className="h-3.5 w-3.5 text-[var(--cobalt-700)]" />
-                <span>{activeRecord.foreignAdNumber}</span>
+            <div className="mt-4 border-t border-[var(--rule-hairline)] pt-3 text-[11px] text-[var(--ink-muted)] space-y-1">
+              <div className="font-mono-code text-[var(--ink-primary)] font-semibold">
+                {activeRecord.foreignAdNumber}
               </div>
               <div className="font-medium text-[var(--ink-secondary)]">
                 {activeRecord.aircraftOrProduct}
               </div>
-              <div className="flex items-center gap-1.5 font-mono-code text-[10.5px]">
-                <Radar className="h-3 w-3 text-[var(--cobalt-700)]" />
-                <span>{activeRecord.authority} -&gt; PK Register</span>
+              <div className="font-mono-code text-[10.5px]">
+                {activeRecord.authority} -&gt; PK Register
               </div>
               <div>PM: {activeRecord.programManager}</div>
             </div>

@@ -526,7 +526,7 @@ export function ImsisWorkspace() {
         </div>
       </main>
 
-      <footer className="no-print border-t border-[var(--rule-hairline)] bg-[var(--paper-sheet)]">
+      <footer className="no-print sticky bottom-0 z-20 border-t border-[var(--rule-hairline)] bg-[var(--paper-sheet)]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-[11.5px] text-[var(--ink-muted)] sm:px-6">
           <div>
             <span>
