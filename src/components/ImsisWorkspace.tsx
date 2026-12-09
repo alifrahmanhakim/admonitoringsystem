@@ -527,11 +527,26 @@ export function ImsisWorkspace() {
       </main>
 
       <footer className="no-print border-t border-[var(--rule-hairline)] bg-[var(--paper-sheet)]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-3 text-[11.5px] text-[var(--ink-muted)] sm:px-6">
-          <span>
-            {REGULATORY_META.directorate} · {REGULATORY_META.legalBasis}
-          </span>
-          <span className="font-mono-code">{REGULATORY_META.draftDate}</span>
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-[11.5px] text-[var(--ink-muted)] sm:px-6">
+          <div>
+            <span>
+              {REGULATORY_META.directorate} · {REGULATORY_META.legalBasis}
+            </span>
+            <span className="ml-3 font-mono-code text-[11px]">
+              ({REGULATORY_META.draftDate})
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono-code text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Developed by
+            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/airtrack-logo.png"
+              alt="AIRTRACK Aviation Project Tracker"
+              className="h-6 w-auto object-contain opacity-90"
+            />
+          </div>
         </div>
       </footer>
 
